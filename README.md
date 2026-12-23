@@ -37,9 +37,10 @@ cargo clippy --locked --all-targets --all-features -- -D warnings
 cargo build --release --locked
 ```
 
-This is a **v0.1.0-alpha review candidate**. On Rust 1.85.0 and stable, local formatting, all three
-tests, Clippy with warnings denied, and locked release builds pass. Hosted CI, Autobahn conformance,
-ingress interoperability, representative load and soak testing, and release provenance remain open
-release gates. The alpha status is not a production certification.
+This is a **v0.1.0-alpha review candidate** and requires Rust 1.85 or later. On Rust 1.85.0 and
+stable, local formatting, all three tests, Clippy with warnings denied, and locked release builds
+pass. Hosted CI, Autobahn conformance, ingress interoperability, representative load and soak
+testing, and release provenance remain open release gates. The alpha status is not a production
+certification.
 
 Licensed under Apache-2.0.
