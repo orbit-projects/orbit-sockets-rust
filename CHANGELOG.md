@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Remove dated local test, lint, and build results from the development guide.
 - Clarify the process-plugin protocol boundary without implying that Core ships a process host.
 
 ## 0.1.0-alpha.1

@@ -10,6 +10,6 @@ behavior, overload admission, concurrent send/receive, and payload-safe diagnost
 validation additionally needs Autobahn conformance, ingress tests, and realistic connection load and
 soak measurements.
 
-On 2026-10-10, formatting, all **3 integration tests**, Clippy with warnings denied, and locked
-release builds passed on Rust 1.85.0 and Rust 1.99.0. Hosted CI, Autobahn conformance, ingress
-interoperability, and representative load remain release checks.
+Use hosted workflow results for CI status. The repository's tests do not establish Autobahn
+conformance, ingress interoperability, or representative connection load; those remain separate
+release checks.
