@@ -10,8 +10,9 @@ going-away close frame to active sessions before the drain deadline. Cross-insta
 presence require a separate shared backend.
 
 `allowed_origins` contains exact scheme/authority origins and rejects paths, queries, userinfo,
-duplicates, and more than 256 entries. Empty origin policy accepts clients without an `Origin`
-header and rejects browser clients that provide one. `subprotocols` supports up to 64 unique HTTP
+duplicate configured entries, and more than 256 entries. The handshake rejects empty or repeated
+`Origin` headers. Empty origin policy accepts clients without an `Origin` header and rejects browser
+clients that provide one. `subprotocols` supports up to 64 unique HTTP
 token values, each at most 128 bytes; the server selects the first configured protocol offered by
 the client. It does not invent a protocol when the client offers none.
 

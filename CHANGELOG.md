@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Reject empty and duplicate Origin headers during the handshake.
 - Remove dated local test, lint, and build results from the development guide.
 - Clarify the process-plugin protocol boundary without implying that Core ships a process host.
 
