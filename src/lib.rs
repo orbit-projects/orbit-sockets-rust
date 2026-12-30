@@ -273,6 +273,20 @@ fn is_http_token(byte: u8) -> bool {
     byte.is_ascii_alphanumeric() || b"!#$%&'*+-.^_`|~".contains(&byte)
 }
 
+fn origin_allowed(headers: &http::HeaderMap, origins: &[String]) -> bool {
+    let mut values = headers.get_all(header::ORIGIN).iter();
+    let Some(value) = values.next() else {
+        return origins.is_empty();
+    };
+    if values.next().is_some() {
+        return false;
+    }
+    value
+        .to_str()
+        .ok()
+        .is_some_and(|origin| origins.iter().any(|allowed| allowed == origin))
+}
+
 /// One WebSocket session. Reads and writes are independently serialized and apply backpressure.
 #[derive(Clone)]
 pub struct Session {
@@ -449,15 +463,8 @@ async fn serve_connection(
     let protocols = config.subprotocols.clone();
     let callback =
         move |request: &WsRequest, mut response: WsResponse| -> Result<WsResponse, ErrorResponse> {
-            let origin_header = request.headers().get(header::ORIGIN);
             let route_valid = request.uri().path() == path;
-            let origin_valid = match origin_header {
-                Some(value) => value
-                    .to_str()
-                    .ok()
-                    .is_some_and(|origin| origins.iter().any(|allowed| allowed == origin)),
-                None => origins.is_empty(),
-            };
+            let origin_valid = origin_allowed(request.headers(), &origins);
             if !route_valid || !origin_valid {
                 let status = if route_valid {
                     StatusCode::FORBIDDEN
@@ -529,4 +536,37 @@ pub async fn bind(address: SocketAddr) -> Result<TcpListener, SocketError> {
     TcpListener::bind(address)
         .await
         .map_err(|_| SocketError::Transport)
+}
+
+#[cfg(test)]
+mod origin_tests {
+    use super::origin_allowed;
+    use http::{HeaderMap, HeaderValue, header};
+
+    #[test]
+    fn rejects_empty_and_duplicate_origin_headers() {
+        let allowed = vec!["https://app.example.test".to_owned()];
+        let mut headers = HeaderMap::new();
+        assert!(!origin_allowed(&headers, &allowed));
+        assert!(origin_allowed(&headers, &[]));
+
+        headers.insert(
+            header::ORIGIN,
+            HeaderValue::from_static("https://app.example.test"),
+        );
+        assert!(origin_allowed(&headers, &allowed));
+
+        headers.insert(header::ORIGIN, HeaderValue::from_static(""));
+        assert!(!origin_allowed(&headers, &allowed));
+
+        headers.insert(
+            header::ORIGIN,
+            HeaderValue::from_static("https://app.example.test"),
+        );
+        headers.append(
+            header::ORIGIN,
+            HeaderValue::from_static("https://attacker.example.test"),
+        );
+        assert!(!origin_allowed(&headers, &allowed));
+    }
 }
